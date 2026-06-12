@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application Form | B-Document Tool</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-blue: #6366f1;
+            --success-green: #10b981;
+            --error-red: #ef4444;
+            --bg-dark: #020617;
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            background: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #020617 70%);
+            color: white;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+        }
+
+        .form-container {
+            max-width: 800px;
+            margin: 50px auto;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .form-label {
+            color: #94a3b8;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .form-control, .form-select {
+            background: rgba(255,255,255,0.05) !important;
+            border: 1px solid var(--glass-border) !important;
+            color: white !important;
+            padding: 14px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        input[type="file"]::file-selector-button {
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 8px;
+            margin-right: 15px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+
+        /* Styling for the dropdown options */
+        .form-select option, .form-select optgroup {
+            background-color: #0f172a;
+            color: white;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-blue) !important;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+            background: rgba(255,255,255,0.08) !important;
+        }
+
+        .section-header {
+            border-left: 4px solid var(--primary-blue);
+            padding-left: 15px;
+            margin: 40px 0 20px;
+            color: #f8fafc;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, var(--primary-blue), #4f46e5);
+            border: none;
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .input-icon-wrapper { position: relative; }
+        .input-icon-wrapper i {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #475569;
+        }
+        
+        /* Validation Styles */
+        .is-valid { border-color: var(--success-green) !important; }
+        .is-invalid { border-color: var(--error-red) !important; }
+    </style>
+</head>
+<body>
+    <div class="container py-4">
+        <div class="form-container">
+            <div class="d-flex justify-content-between align-items-start mb-4">
+                <div>
+                    <h2 class="fw-bold mb-1" style="letter-spacing: -1px;">Beneficiary Enrollment</h2>
+                    <p class="text-secondary small">Secure Node v3.0 — Encrypted Entry</p>
+                </div>
+                <div class="text-end">
+                    <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-3 py-2">
+                        {{ scheme.name }}
+                    </span>
+                    <br>
+                    <small class="text-muted" style="font-size: 0.6rem;">PREFIX: {{ scheme.prefix }}</small>
+                </div>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show bg-dark border-{{ category }} text-white" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form id="enrollmentForm" action="{{ url_for('apply', scheme_key=scheme.slug) }}" method="POST" enctype="multipart/form-data" novalidate>
+                
+                <div class="section-header">Program Selection</div>
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <label class="form-label">Active Program Path (By Sector)</label>
+                        <select class="form-select" onchange="window.location.href='/apply/' + this.value">
+                            {% for category, items in grouped_schemes.items() %}
+                                <optgroup label="{{ category | upper }}">
+                                    {% for s in items %}
+                                        <option value="{{ s.slug }}" {% if scheme.slug == s.slug %}selected{% endif %}>
+                                            {{ s.name }}
+                                        </option>
+                                    {% endfor %}
+                                </optgroup>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="section-header">Identity Details</div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Full Name (As per Aadhar)</label>
+                        <input type="text" name="name" class="form-control" placeholder="John Doe" required minlength="3">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Father's Name</label>
+                        <input type="text" name="father_name" class="form-control" placeholder="Parent Name" required minlength="3">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Aadhar Number</label>
+                        <div class="input-icon-wrapper">
+                            <input type="text" id="aadharInput" name="aadhar" class="form-control" placeholder="0000 0000 0000" maxlength="14" required>
+                            <i class="fa-solid fa-id-card"></i>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">PAN Number</label>
+                        <div class="input-icon-wrapper">
+                            <input type="text" id="panInput" name="pan" class="form-control" placeholder="ABCDE1234F" maxlength="10" required style="text-transform: uppercase;">
+                            <i class="fa-solid fa-address-card"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-header">Document Verification</div>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">Identity Proof (PDF/JPG)</label>
+                        <div class="input-icon-wrapper">
+                            <input type="file" name="document" class="form-control" accept=".pdf,.jpg,.jpeg,.png" required>
+                            <i class="fa-solid fa-file-arrow-up"></i>
+                        </div>
+                        <p class="text-secondary mt-2" style="font-size: 0.65rem;">MAX SIZE: 5MB | Encrypted on upload</p>
+                    </div>
+                </div>
+
+                <div class="section-header">Contact Information</div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" name="email" class="form-control" placeholder="name@domain.com" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Mobile Number</label>
+                        <div class="input-icon-wrapper">
+                            <input type="tel" id="phoneInput" name="phone" class="form-control" placeholder="+91 XXXXX XXXXX" required>
+                            <i class="fa-solid fa-phone"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-5">
+                    <button type="submit" id="submitBtn" class="btn btn-primary w-100 py-3 fw-bold submit-btn">
+                        <i class="fa-solid fa-shield-check me-2"></i> SUBMIT ENROLLMENT
+                    </button>
+                    <a href="{{ url_for('index') }}" class="btn btn-link w-100 text-secondary mt-3 text-decoration-none small">
+                        <i class="fa-solid fa-arrow-left me-1"></i> Return to Program Gateway
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const form = document.getElementById('enrollmentForm');
+        const aadharInput = document.getElementById('aadharInput');
+        const panInput = document.getElementById('panInput');
+        const phoneInput = document.getElementById('phoneInput');
+
+        const validate = (input, regex) => {
+            const isValid = regex.test(input.value.trim());
+            if (isValid) {
+                input.classList.remove('is-invalid');
+                input.classList.add('is-valid');
+            } else {
+                input.classList.remove('is-valid');
+                input.classList.add('is-invalid');
+            }
+            return isValid;
+        };
+
+        aadharInput.addEventListener('input', (e) => {
+            let val = e.target.value.replace(/\D/g, '');
+            let parts = val.match(/.{1,4}/g);
+            e.target.value = parts ? parts.join(' ').substring(0, 14) : val;
+            validate(aadharInput, /^\d{4}\s\d{4}\s\d{4}$/);
+        });
+
+        panInput.addEventListener('input', (e) => {
+            e.target.value = e.target.value.toUpperCase();
+            validate(panInput, /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/);
+        });
+
+        phoneInput.addEventListener('input', (e) => {
+            let val = e.target.value.replace(/\D/g, '');
+            if (val.startsWith('91')) val = val.substring(2);
+            val = val.substring(0, 10);
+            e.target.value = val ? `+91 ${val}` : '';
+            validate(phoneInput, /^\+91\s\d{10}$/);
+        });
+
+        form.addEventListener('submit', (e) => {
+            const isAadharValid = validate(aadharInput, /^\d{4}\s\d{4}\s\d{4}$/);
+            const isPanValid = validate(panInput, /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/);
+            const isPhoneValid = validate(phoneInput, /^\+91\s\d{10}$/);
+
+            if (!isAadharValid || !isPanValid || !isPhoneValid || !form.checkValidity()) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        });
+    </script>
+</body>
+</html>

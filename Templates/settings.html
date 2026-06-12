@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 1400px; margin: 0 auto; padding: 20px;">
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; flex-wrap: wrap; gap: 20px;">
+        <div>
+            <h1 style="font-size: 2.8rem; font-weight: 900; background: linear-gradient(to right, #fff, #6366f1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 0;">
+                System Settings
+            </h1>
+            <p style="color: var(--text-muted); margin-top: 10px;">
+                <span class="status-pulse" style="display: inline-block; width: 10px; height: 10px; background: #6366f1; border-radius: 50%; margin-right: 8px;"></span> 
+                 Authenticated: {{ session['admin_user'] }}
+            </p>
+        </div>
+        <div style="display: flex; gap: 15px;">
+            <a href="{{ url_for('index') }}" style="text-decoration: none;">
+                <div class="glass-card" style="padding: 12px 25px; border-radius: 40px; display: flex; align-items: center; gap: 15px; border: 1px solid rgba(99, 102, 241, 0.3); color: #fff;">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard
+                </div>
+            </a>
+            <a href="{{ url_for('registry') }}" style="text-decoration: none;">
+                <div class="glass-card" style="padding: 12px 25px; border-radius: 40px; display: flex; align-items: center; gap: 15px; border: 1px solid rgba(255, 255, 255, 0.1); color: #fff;">
+                    <i class="fa-solid fa-address-book"></i> Ledger
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px; align-items: start;">
+        
+        <div class="glass-card" style="padding: 35px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                <h3 style="margin: 0; font-size: 1.3rem;"><i class="fa-solid fa-plus-circle" style="color: var(--primary); margin-right: 10px;"></i> Activate New Program</h3>
+                <span style="font-size: 0.7rem; color: var(--text-muted); border: 1px solid var(--glass-border); padding: 4px 10px; border-radius: 5px;">SCHEMA UPLOAD</span>
+            </div>
+            
+            <form action="{{ url_for('add_scheme') }}" method="POST" class="row g-4">
+                <div class="col-md-6">
+                    <label style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 8px; display: block;">Program Name</label>
+                    <input type="text" name="name" class="custom-input" placeholder="e.g. Student Scholarship" required>
+                </div>
+                <div class="col-md-6">
+                    <label style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 8px; display: block;">Sector</label>
+                    <input type="text" name="category" class="custom-input" placeholder="e.g. Education" required>
+                </div>
+                <div class="col-md-6">
+                    <label style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 8px; display: block;">Unique Slug</label>
+                    <input type="text" name="slug" class="custom-input" placeholder="SCHOLARSHIP_2026" required>
+                </div>
+                <div class="col-md-6">
+                    <label style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 8px; display: block;">System Prefix</label>
+                    <input type="text" name="prefix" class="custom-input" placeholder="EDU" maxlength="5" required>
+                </div>
+                <div class="col-12 mt-4">
+                    <button type="submit" class="nexus-btn">Add New Program</button>
+                </div>
+            </form>
+
+            <hr style="margin: 40px 0; opacity: 0.1;">
+            <h3 style="margin-bottom: 25px; font-size: 1.1rem;">Active Data Nodes</h3>
+            <div class="table-responsive">
+                <table class="table table-dark table-hover" style="--bs-table-bg: transparent; border-color: rgba(255,255,255,0.05);">
+                    <thead>
+                        <tr style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">
+                            <th>Program</th>
+                            <th>Slug</th>
+                            <th class="text-end">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in schemes %}
+                        <tr>
+                            <td>
+                                <div style="font-weight: 700; color: #fff;">{{ s.name }}</div>
+                                <div style="font-size: 0.7rem; color: var(--primary);">{{ s.category }}</div>
+                            </td>
+                            <td><code style="color: #a855f7;">{{ s.slug }}</code></td>
+                            <td class="text-end">
+                                <a href="{{ url_for('toggle_scheme', id=s.id) }}" style="color: {% if s.is_active %}#4ade80{% else %}#f87171{% endif %}; text-decoration: none;">
+                                    <i class="fa-solid fa-power-off"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div style="display: flex; flex-direction: column; gap: 30px;">
+            <div class="glass-card" style="padding: 30px;">
+                <h3 style="margin-bottom: 25px; font-size: 1.1rem;">
+                    <i class="fa-solid fa-shield-halved" style="color: #f59e0b; margin-right: 10px;"></i> 
+                    Security Vault
+                </h3>
+                <form action="{{ url_for('change_password') }}" method="POST">
+                    <div class="mb-3">
+                        <label style="color: var(--text-muted); font-size: 0.75rem;">New Master Password</label>
+                        <input type="password" name="new_password" class="custom-input" required>
+                    </div>
+                    <div class="mb-4">
+                        <label style="color: var(--text-muted); font-size: 0.75rem;">Confirm Credentials</label>
+                        <input type="password" name="confirm_password" class="custom-input" required>
+                    </div>
+                    <button type="submit" class="nexus-btn">Update Password</button>
+                </form>
+            </div>
+
+            <div class="glass-card" style="padding: 25px; text-align: center; border: 1px solid rgba(16, 185, 129, 0.2);">
+                <div style="color: #10b981; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">
+                    <i class="fa-solid fa-circle-check"></i> System Secure
+                </div>
+                <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 5px;">
+                    Protocol Node 0xBF32 Active
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Styling remains consistent with your previous layout */
+    .custom-input {
+        width: 100%;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        padding: 12px 15px;
+        border-radius: 10px;
+        color: #fff;
+        outline: none;
+        transition: 0.3s;
+    }
+    .custom-input:focus {
+        border-color: #6366f1;
+        background: rgba(99, 102, 241, 0.05);
+    }
+    .nexus-btn {
+        width: 100%;
+        padding: 14px;
+        background: #6366f1;
+        border: none;
+        border-radius: 10px;
+        color: white;
+        font-weight: 700;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: 0.3s;
+    }
+    .nexus-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(99, 102, 241, 0.2);
+    }
+    .status-pulse { animation: pulse 2s infinite; }
+    @keyframes pulse {
+        0% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.4; transform: scale(1.2); }
+        100% { opacity: 1; transform: scale(1); }
+    }
+</style>
+{% endblock %}

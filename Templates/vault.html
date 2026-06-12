@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Digital Locker | B-Document Tool{% endblock %}
+
+{% block content %}
+<div style="max-width: 1100px; margin: 0 auto;">
+    <div style="margin-bottom: 40px; display: flex; justify-content: space-between; align-items: flex-end;">
+        <div>
+            <h2 style="font-size: 2rem; font-weight: 800; letter-spacing: -1px;">
+                <i class="fa-solid fa-fingerprint" style="color: var(--secondary); margin-right: 15px;"></i>
+                Digital Locker
+            </h2>
+            <p style="color: var(--text-muted); margin-top: 10px;">Forensic document ingestion and automated metadata extraction.</p>
+        </div>
+        <div style="text-align: right;">
+            <span style="display: block; font-size: 0.7rem; color: var(--text-muted); font-weight: 800;">LOCKER STATUS</span>
+            <span style="color: var(--success); font-weight: 700;"><i class="fa-solid fa-lock"></i> SECURE ACCESS</span>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 30px;">
+        <section class="glass-card" style="position: relative; overflow: hidden;">
+            <div id="scanLine" class="scan-line"></div>
+            <h3>Upload Portal</h3>
+            
+            <form id="uploadForm" action="/upload" method="POST" enctype="multipart/form-data" style="margin-top: 25px;">
+                
+                <label class="nexus-label">SELECT BENEFICIARY NAME</label>
+                <select name="subject_id" required style="width: 100%; margin-bottom: 15px; background: rgba(0,0,0,0.3); color: white; border: 1px solid var(--glass-border); padding: 12px; border-radius: 8px; outline: none;">
+                    <option value="" disabled selected>-- Choose from Registered List --</option>
+                    {% for b in beneficiaries %}
+                        <option value="{{ b.id }}">{{ b.name }} (REF-{{ "%04d" | format(b.id) }})</option>
+                    {% endfor %}
+                </select>
+
+                <label class="nexus-label">DOCUMENT CATEGORY</label>
+                <select name="category" style="width: 100%; margin-bottom: 15px; background: rgba(0,0,0,0.3); color: white; border: 1px solid var(--glass-border); padding: 12px; border-radius: 8px;">
+                    <option value="aadhaar">Aadhaar Card</option>
+                    <option value="pan">PAN Card</option>
+                    <option value="voter">Voter ID</option>
+                    <option value="ration">Ration Card</option>
+                    <option value="bank">Bank Passbook</option>
+                </select>
+
+                <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                    <div id="dropZoneContent">
+                        <i class="fa-solid fa-cloud-arrow-up" style="font-size: 2rem; color: var(--primary);"></i>
+                        <p style="font-size: 0.8rem; margin-top: 10px; color: var(--text-muted);">DRAG & DROP DOCUMENT OR CLICK TO BROWSE</p>
+                    </div>
+                    <input type="file" name="file" id="fileInput" hidden required onchange="handleFileSelect(this)">
+                </div>
+
+                <button type="submit" style="width: 100%; margin-top: 20px;">
+                    <i class="fa-solid fa-microchip"></i> EXECUTE UPLOAD
+                </button>
+            </form>
+        </section>
+
+        <section class="glass-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3>Verified Document Cache</h3>
+            </div>
+            
+            <div style="max-height: 400px; overflow-y: auto;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="text-align: left; font-size: 0.7rem; color: var(--text-muted); border-bottom: 1px solid var(--glass-border);">
+                            <th style="padding: 10px;">REF ID</th>
+                            <th style="padding: 10px;">FILENAME</th>
+                            <th style="padding: 10px;">STATUS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for doc in documents %}
+                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.03);">
+                            <td style="padding: 12px; font-family: monospace; color: var(--secondary);">REF-{{ "%04d" | format(doc.id) }}</td>
+                            <td style="padding: 12px; font-size: 0.85rem;">{{ doc.document_path }}</td>
+                            <td style="padding: 12px;">
+                                <span style="font-size: 0.6rem; background: rgba(99, 102, 241, 0.1); color: var(--primary); padding: 4px 8px; border-radius: 4px; font-weight: 700;">UPLOADED</span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="3" style="padding: 30px; text-align: center; color: var(--text-muted); font-size: 0.8rem;">No documents in digital locker.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function handleFileSelect(input) {
+        const content = document.getElementById('dropZoneContent');
+        if (input.files && input.files[0]) {
+            content.innerHTML = `
+                <i class="fa-solid fa-file-circle-check" style="font-size: 2rem; color: var(--success);"></i>
+                <p style="color: var(--success); margin-top:10px; font-weight: 600;">${input.files[0].name}</p>
+                <p style="font-size: 0.7rem; color: var(--text-muted);">Click to change file</p>
+            `;
+            document.getElementById('dropZone').style.borderColor = 'var(--success)';
+        }
+    }
+
+    const dropZone = document.getElementById('dropZone');
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, e => {
+            e.preventDefault(); e.stopPropagation();
+        }, false);
+    });
+
+    dropZone.addEventListener('drop', e => {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        document.getElementById('fileInput').files = files;
+        handleFileSelect(document.getElementById('fileInput'));
+    });
+
+    document.getElementById('uploadForm').onsubmit = function() {
+        document.getElementById('scanLine').style.animationDuration = '1.5s';
+        document.getElementById('scanLine').style.opacity = '1';
+    };
+</script>
+
+<style>
+    .nexus-label { display: block; font-size: 0.65rem; font-weight: 800; color: var(--text-muted); letter-spacing: 1px; margin-top: 15px; margin-bottom: 5px; }
+    .drop-zone { 
+        border: 2px dashed var(--glass-border); 
+        border-radius: 20px; 
+        padding: 40px 20px; 
+        text-align: center; 
+        cursor: pointer; 
+        background: rgba(0,0,0,0.2); 
+        transition: all 0.3s ease;
+        margin-top: 20px;
+    }
+    .drop-zone:hover { border-color: var(--primary); background: rgba(99, 102, 241, 0.05); }
+    .scan-line { 
+        position: absolute; top: 0; left: 0; width: 100%; height: 2px; 
+        background: linear-gradient(90deg, transparent, var(--primary), transparent); 
+        box-shadow: 0 0 15px var(--primary); 
+        animation: scan 4s linear infinite; opacity: 0.3; pointer-events: none;
+    }
+    @keyframes scan { 0% { top: 0; } 100% { top: 100%; } }
+</style>
+{% endblock %}

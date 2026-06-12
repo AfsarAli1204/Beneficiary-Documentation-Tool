@@ -1,0 +1,180 @@
+/* ========== MODERN DESIGN SYSTEM (UPDATED) ========== */
+:root {
+    --bg-deep: #0f172a;           /* Deep Space Navy */
+    --glass: rgba(255, 255, 255, 0.03); 
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --glass-hover: rgba(255, 255, 255, 0.07);
+    
+    --accent-emerald: #2ecc71;    /* Success/Online Glow */
+    --accent-violet: #8b5cf6;     /* Primary Action Glow */
+    --accent-indigo: #6366f1;     /* Secondary Glow */
+    --accent-rose: #f43f5e;       /* Delete/Alert Glow */
+    --accent-amber: #f59e0b;      /* Warning Glow */
+    
+    --text-primary: #f8fafc;
+    --text-dim: #94a3b8;
+
+    /* New Dashboard Specifics */
+    --surface-glass: rgba(255, 255, 255, 0.03);
+    --primary-glow: rgba(99, 102, 241, 0.3);
+}
+
+/* ========== GLOBAL RESET & BACKGROUND ========== */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    background: radial-gradient(circle at top left, #1e293b, #0f172a);
+    color: var(--text-primary);
+    min-height: 100vh;
+    line-height: 1.6;
+    overflow-x: hidden;
+}
+
+/* Aura Background Spot */
+body::after {
+    content: "";
+    position: fixed;
+    top: 20%;
+    right: -10%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.08), transparent 70%);
+    z-index: -1;
+}
+
+/* ========== SIDEBAR NAVIGATION (UPDATED) ========== */
+.nav {
+    background: rgba(15, 23, 42, 0.4);
+    backdrop-filter: blur(25px);
+    width: 260px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    padding-top: 40px; 
+    border-right: 1px solid var(--glass-border);
+    transition: 0.4s ease;
+    z-index: 1001;
+}
+
+.nav-logo {
+    padding: 0 30px 40px;
+    font-weight: 900;
+    font-size: 1.5rem;
+    letter-spacing: -1px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.nav a {
+    display: flex;
+    align-items: center;
+    padding: 14px 30px;
+    color: var(--text-dim);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border-left: 3px solid transparent;
+}
+
+.nav a i { margin-right: 15px; width: 20px; text-align: center; }
+
+.nav a:hover {
+    background-color: var(--glass-hover);
+    color: var(--text-primary);
+    border-left: 3px solid var(--accent-indigo);
+}
+
+.nav a.active {
+    background: rgba(99, 102, 241, 0.1);
+    color: var(--accent-indigo);
+    border-left: 3px solid var(--accent-indigo);
+}
+
+/* ========== DASHBOARD KPI CARDS ========== */
+.kpi-card {
+    background: linear-gradient(135deg, var(--surface-glass), rgba(255,255,255,0.01));
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px);
+    border-radius: 24px;
+    padding: 25px;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    position: relative;
+    overflow: hidden;
+}
+
+.kpi-card:hover {
+    transform: translateY(-8px);
+    border-color: var(--accent-indigo);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 20px var(--primary-glow);
+}
+
+.kpi-icon-wrapper {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    background: rgba(99, 102, 241, 0.1);
+    color: var(--accent-indigo);
+    font-size: 1.2rem;
+}
+
+/* ========== STATUS & ANIMATIONS ========== */
+.status-pulse {
+    width: 8px;
+    height: 8px;
+    background: var(--accent-emerald);
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 8px;
+    box-shadow: 0 0 10px var(--accent-emerald);
+    animation: pulse-glow 2s infinite;
+}
+
+@keyframes pulse-glow {
+    0% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(1.2); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+/* ========== GLASS CARD & LAYOUT ========== */
+main {
+    margin-left: 260px;
+    padding: 60px 40px;
+}
+
+.glass-card {
+    background: var(--glass);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    padding: 30px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+/* Chart Container styling */
+canvas {
+    filter: drop-shadow(0 10px 10px rgba(0,0,0,0.2));
+}
+
+/* ========== TABLES & SCROLLBAR ========== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent-indigo); }
+
+@media (max-width: 1024px) {
+    .nav { width: 85px; }
+    .nav span, .nav-logo span { display: none; }
+    main { margin-left: 85px; }
+}

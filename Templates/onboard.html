@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto;">
+    <h2 style="font-size: 2rem; font-weight: 800; margin-bottom: 30px;">
+        <i class="fa-solid fa-address-card" style="color: var(--primary); margin-right: 15px;"></i>
+        New Beneficiary Registration
+    </h2>
+
+    <section class="glass-card">
+        <form action="/add" method="POST">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+                <div>
+                    <label class="nexus-label">FULL NAME (AS PER AADHAAR)</label>
+                    <input type="text" name="name" required placeholder="Enter Full Name">
+                </div>
+                <div>
+                    <label class="nexus-label">EMAIL ADDRESS</label>
+                    <input type="email" name="email" required placeholder="example@mail.in">
+                </div>
+                <div>
+                    <label class="nexus-label">MOBILE NUMBER</label>
+                    <input type="text" name="phone" required placeholder="+91 XXXXX XXXXX">
+                </div>
+                <div>
+                    <label class="nexus-label">SCHEME / CATEGORY</label>
+                    <select name="sector">
+                        <option value="General">General Category</option>
+                        <option value="OBC">OBC</option>
+                        <option value="SC_ST">SC / ST</option>
+                        <option value="EWS">EWS Section</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" style="width: 100%; margin-top: 20px;">SUBMIT REGISTRATION</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

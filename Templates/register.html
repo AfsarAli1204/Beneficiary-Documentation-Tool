@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}System Access Registration{% block title %}
+
+{% block content %}
+<div style="display: flex; justify-content: center; align-items: center; min-height: 70vh;">
+    <section class="glass-card" style="width: 100%; max-width: 500px;">
+        <div style="text-align: center; margin-bottom: 30px;">
+            <i class="fa-solid fa-user-shield" style="font-size: 3rem; color: var(--primary); margin-bottom: 15px;"></i>
+            <h2>Initialize Admin Credentials</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Create a secure profile for system management</p>
+        </div>
+
+        <form action="/register" method="POST">
+            <label style="color: var(--text-muted); font-size: 0.8rem;">ADMIN IDENTIFIER</label>
+            <input type="text" name="username" required placeholder="Enter unique username">
+
+            <label style="color: var(--text-muted); font-size: 0.8rem;">SECURITY ACCESS KEY</label>
+            <input type="password" name="password" required placeholder="••••••••">
+
+            <button type="submit" style="width: 100%; margin-top: 10px;">
+                <i class="fa-solid fa-key" style="margin-right: 8px;"></i> Authorize & Create
+            </button>
+        </form>
+        
+        <div style="margin-top: 25px; text-align: center; border-top: 1px solid var(--glass-border); padding-top: 20px;">
+            <p style="font-size: 0.85rem; color: var(--text-muted);">
+                Already have clearance? <a href="/login" style="color: var(--secondary); text-decoration: none; font-weight: 600;">Login Here</a>
+            </p>
+        </div>
+    </section>
+</div>
+{% endblock %}
